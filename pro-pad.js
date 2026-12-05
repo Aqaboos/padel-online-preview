@@ -27,7 +27,7 @@
   const TURN_HINT_KEY = "padel-online-turn-hint";
   const QUALITY_MODES = ["lite", "smooth", "high", "ultra"];
   const CROWD_MODES = ["auto", "on", "off"];
-  const DPR_STEPS = [2, 1.65, 1.35, 1.15];
+  const DPR_STEPS = [2, 1.65, 1.4, 1.2, 1.0];
 
   let savedQuality = "";
   let crowdMode = "auto";
@@ -76,7 +76,17 @@
   }
 
   function effectiveDpr() {
-    return Math.min(window.devicePixelRatio || 1, dprCap);
+    const raw = Math.min(window.devicePixelRatio || 1, dprCap);
+    if (!isTouchPrimary) return raw;
+    // Smart Retina pixel budget on high-DPI iPads & phones: prevents 13" iPad Pro from
+    // rendering 5.6 megapixels (2732x2048 @ 2x MSAA) while staying sharper than 1080p Retina.
+    const cssW = Math.max(1, canvas?.clientWidth || window.innerWidth);
+    const cssH = Math.max(1, canvas?.clientHeight || window.innerHeight);
+    const maxPixels = isTablet
+      ? (qualityMode === "high" || qualityMode === "ultra" ? 3200000 : 2400000)
+      : (qualityMode === "high" || qualityMode === "ultra" ? 2100000 : 1750000);
+    const budgetDpr = Math.sqrt(maxPixels / (cssW * cssH));
+    return Math.max(1, Math.min(raw, Math.round(budgetDpr * 100) / 100));
   }
 
   function syncCanvasBackingSize() {
@@ -132,6 +142,7 @@
   }
 
   function applyGraphics() {
+    syncCanvasBackingSize();
     syncUiLabels();
     sendUnity("SetQuality", qualityMode);
     const pp = !(qualityMode === "lite" || (perf.switched && qualityMode === "smooth"));
@@ -167,7 +178,7 @@
   }
 
   // ---- Fair In-Play Auto-Quality (trimmed mean; never median) ----
-  const slowFrameMs = 25;
+  const slowFrameMs = 20;
   const minPerfSamples = 20;
   const maxPerfWindowMs = 7000;
   const fullRateMs = 18;
@@ -208,7 +219,7 @@
     perf.state = "done";
     perf.frameMs = Math.round(frameMs * 10) / 10;
     perf.samples = samples;
-    const slow = samples < minPerfSamples || frameMs > slowFrameMs;
+    const slow = samples < minPerfSamples || frameMs > 25;
     if (stage === "lite" && slow) {
       qualityMode = "lite";
       applyGraphics();
