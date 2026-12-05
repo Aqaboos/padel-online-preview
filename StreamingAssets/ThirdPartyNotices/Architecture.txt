@@ -1,0 +1,8 @@
+# Glasshouse architectural surfaces
+
+Concrete Panels by Amal Kumar and Wood Floor Deck by Dimitrios Savva are used under CC0 1.0 Universal. Poly Haven supplies the original diffuse photographs and tangent-space normal maps. The game uses locally toned concrete and oiled timber albedo maps, and linear OpenGL normals. The source file manifests are preserved in `ExternalAssets/ClubReel-20261118`.
+
+- [Concrete Panels](https://polyhaven.com/a/concrete_panels)
+- [Wood Floor Deck](https://polyhaven.com/a/wood_floor_deck)
+- [Poly Haven asset license](https://polyhaven.com/license)
+- [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/)

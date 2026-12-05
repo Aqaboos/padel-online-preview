@@ -1,0 +1,362 @@
+{
+  "model": "Gemini 3.8 Flash TTS",
+  "clips": [
+    "player-come-on",
+    "player-good-point",
+    "player-nice-shot",
+    "umpire-advantage",
+    "umpire-advantage-coral",
+    "umpire-advantage-tide",
+    "umpire-all",
+    "umpire-billion",
+    "umpire-coral",
+    "umpire-deuce",
+    "umpire-deuce-golden-point",
+    "umpire-eight",
+    "umpire-eighteen",
+    "umpire-eighty",
+    "umpire-eleven",
+    "umpire-fifteen",
+    "umpire-fifteen-all",
+    "umpire-fifteen-forty",
+    "umpire-fifteen-love",
+    "umpire-fifteen-thirty",
+    "umpire-fifty",
+    "umpire-five",
+    "umpire-forty",
+    "umpire-forty-fifteen",
+    "umpire-forty-love",
+    "umpire-forty-thirty",
+    "umpire-four",
+    "umpire-fourteen",
+    "umpire-game",
+    "umpire-game-and-set",
+    "umpire-game-and-set-coral",
+    "umpire-game-and-set-tide",
+    "umpire-game-coral",
+    "umpire-game-coral-tie-break",
+    "umpire-game-set-and-match",
+    "umpire-game-set-and-match-coral",
+    "umpire-game-set-and-match-tide",
+    "umpire-game-tide",
+    "umpire-game-tide-tie-break",
+    "umpire-golden-point",
+    "umpire-hundred",
+    "umpire-love",
+    "umpire-love-fifteen",
+    "umpire-love-forty",
+    "umpire-love-thirty",
+    "umpire-million",
+    "umpire-nine",
+    "umpire-nineteen",
+    "umpire-ninety",
+    "umpire-one",
+    "umpire-seven",
+    "umpire-seventeen",
+    "umpire-seventy",
+    "umpire-six",
+    "umpire-sixteen",
+    "umpire-sixty",
+    "umpire-ten",
+    "umpire-thirteen",
+    "umpire-thirty",
+    "umpire-thirty-all",
+    "umpire-thirty-fifteen",
+    "umpire-thirty-forty",
+    "umpire-thirty-love",
+    "umpire-thousand",
+    "umpire-three",
+    "umpire-tide",
+    "umpire-tie-break",
+    "umpire-twelve",
+    "umpire-twenty",
+    "umpire-two",
+    "umpire-zero"
+  ],
+  "sources": {
+    "player-come-on": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Knox"
+    },
+    "player-good-point": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Knox"
+    },
+    "player-nice-shot": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Knox"
+    },
+    "umpire-advantage": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-advantage-coral": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-advantage-tide": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-all": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-billion": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-coral": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-deuce": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-deuce-golden-point": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-eight": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-eighteen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-eighty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-eleven": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-fifteen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-fifteen-all": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-fifteen-forty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-fifteen-love": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-fifteen-thirty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-fifty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-five": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-forty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-forty-fifteen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-forty-love": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-forty-thirty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-four": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-fourteen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-and-set": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-and-set-coral": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-and-set-tide": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-coral": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-coral-tie-break": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-set-and-match": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-set-and-match-coral": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-set-and-match-tide": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-tide": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-game-tide-tie-break": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-golden-point": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-hundred": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-love": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-love-fifteen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-love-forty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-love-thirty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-million": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-nine": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-nineteen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-ninety": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-one": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-seven": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-seventeen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-seventy": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-six": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-sixteen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-sixty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-ten": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-thirteen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-thirty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-thirty-all": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-thirty-fifteen": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-thirty-forty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-thirty-love": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-thousand": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-three": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-tide": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-tie-break": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-twelve": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-twenty": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-two": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    },
+    "umpire-zero": {
+      "model": "Gemini 3.8 Flash TTS",
+      "voice": "Fola"
+    }
+  }
+}

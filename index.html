@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102727">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>Padel 2.0 · Online 1v1 preview</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.4 "Barlow", "Segoe UI", sans-serif; color: #eef4ed; background: #0d181a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .65rem clamp(.8rem,3vw,3rem); }
+    header { background: #102727; border-bottom: 1px solid #3b5150; }
+    h1 { margin: 0; font-weight: 720; font-size: clamp(1.1rem,2vw,1.4rem); letter-spacing: -.035em; }
+    .edition { color: #c1ef67; }
+    .tag { font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #102727; background: #c1ef67; border-radius: .3rem; padding: .1rem .4rem; margin-left: .5rem; vertical-align: .2em; }
+    main { min-height: 0; display: grid; place-items: center; background: #081314; }
+    #stage { position: relative; width: min(100%, calc((100dvh - 6.2rem) * 16 / 9)); aspect-ratio: 16/9; overflow: hidden; background: #132b2b; }
+    canvas { display: block; width: 100%; height: 100%; outline: none; }
+    canvas:fullscreen { width: 100vw; height: 100vh; background: #081314; }
+    #loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .8rem; padding: 1rem; text-align: center; background: #132b2b; }
+    #loading[hidden] { display: none; }
+    #status { font-size: 1.15rem; margin: 0; }
+    progress { width: clamp(9rem,25vw,17rem); height: .35rem; border: 0; background: #345354; accent-color: #c1ef67; }
+    progress::-webkit-progress-bar { background: #345354; }
+    progress::-webkit-progress-value { background: #c1ef67; }
+    button { border: 1px solid #5b7370; border-radius: .45rem; background: #193535; color: inherit; padding: .4rem .9rem; cursor: pointer; font: inherit; }
+    button:hover,button:focus-visible { border-color: #c1ef67; }
+    button:disabled { opacity: .55; cursor: default; }
+    button.primary { background: #c1ef67; color: #0d1f1f; border-color: #c1ef67; font-weight: 650; }
+    button.primary:hover,button.primary:focus-visible { background: #d4f58f; }
+    footer { font-size: .82rem; color: #b4c4c1; }
+    footer a { color: inherit; }
+    .controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
+    .voice-disclosure { margin-left: .5em; }
+    /* Online lobby */
+    #lobby { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 1rem; background: rgba(8,19,20,.62); backdrop-filter: blur(2px); }
+    #lobby[hidden] { display: none; }
+    .card { width: min(26rem, 100%); background: #102727; border: 1px solid #3b5150; border-radius: .8rem; padding: 1.1rem 1.25rem 1.2rem; box-shadow: 0 1.2rem 3rem rgba(0,0,0,.45); }
+    .card h2 { margin: 0 0 .25rem; font-size: 1.25rem; letter-spacing: -.02em; }
+    .card p { margin: .2rem 0 .8rem; color: #b4c4c1; font-size: .92rem; }
+    .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .row > button { flex: 1 1 8rem; padding: .6rem .9rem; }
+    .code { font: 700 2.4rem/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .22em; color: #c1ef67; margin: .4rem 0 .7rem; }
+    input { font: inherit; color: inherit; background: #0b1c1c; border: 1px solid #5b7370; border-radius: .45rem; padding: .5rem .7rem; }
+    input:focus { outline: none; border-color: #c1ef67; }
+    #code-input { width: 100%; font: 700 1.6rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .25em; text-transform: uppercase; text-align: center; margin-bottom: .6rem; }
+    #invite-link { flex: 1 1 10rem; min-width: 0; font-size: .8rem; }
+    #lobby-status { min-height: 1.3em; margin: .75rem 0 0; font-size: .9rem; color: #b4c4c1; }
+    #lobby-status[data-tone="ok"] { color: #c1ef67; }
+    #lobby-status[data-tone="warn"] { color: #f2cf6b; }
+    #lobby-status[data-tone="error"] { color: #ff9a8a; }
+    .hint { font-size: .82rem; color: #8fa5a1; margin-top: .8rem; }
+    #online-bar { position: absolute; left: .5rem; bottom: .5rem; z-index: 4; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; max-width: calc(100% - 1rem); font-size: .78rem; }
+    #online-bar[hidden] { display: none; }
+    #online-text { background: rgba(9,24,24,.78); border: 1px solid #3b5150; border-radius: .4rem; padding: .25rem .5rem; }
+    #online-bar button { font-size: .78rem; padding: .2rem .55rem; background: rgba(25,53,53,.85); }
+    #online-notice { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(8,19,20,.7); }
+    #online-notice[hidden] { display: none; }
+    @media (max-width: 560px) { footer { align-items: flex-end; } .voice-disclosure { display: block; margin: 0; } .controls button { padding-inline: .55rem; font-size: .88rem; } .code { font-size: 1.9rem; } }
+    @media (max-height: 520px) and (orientation: landscape) {
+      main { align-items: start; } header, footer { padding-block: .2rem; } #stage { width: min(100%,calc((100dvh - 4.75rem) * 16 / 9)); }
+    }
+  </style>
+</head>
+<body>
+  <header><h1>Padel <span class="edition">2.0</span><span class="tag">Online preview</span></h1><div class="controls"><button id="match-voices" type="button" aria-pressed="false">Enable voices</button><button id="fullscreen" disabled>Full screen</button></div></header>
+  <main>
+    <div id="stage">
+      <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Padel game court"></canvas>
+      <div id="loading">
+        <p id="status" role="status">Opening the court…</p>
+        <progress id="progress" max="1" value="0" aria-label="Game download"></progress>
+        <button id="retry" hidden>Try again</button>
+      </div>
+      <div id="lobby" hidden>
+        <div class="card">
+          <section id="lobby-home">
+            <h2>Play a friend online</h2>
+            <p>One of you creates a room. The other joins with the room code. You play a singles match: first to 3 games.</p>
+            <div class="row"><button id="create-room" class="primary" type="button">Create room</button><button id="join-room" type="button">Join with a code</button></div>
+          </section>
+          <section id="lobby-wait" hidden>
+            <h2>Your room code</h2>
+            <div class="code" id="room-code" aria-live="polite">·····</div>
+            <p>Send this code to your friend, or send the link. The match starts when they join.</p>
+            <div class="row"><input id="invite-link" readonly aria-label="Invite link"><button id="copy-link" type="button">Copy link</button></div>
+            <div class="row" style="margin-top:.6rem"><button id="wait-cancel" type="button">Cancel</button></div>
+          </section>
+          <section id="lobby-join" hidden>
+            <h2>Join a room</h2>
+            <p>Type the 5-character code your friend sent you.</p>
+            <input id="code-input" maxlength="5" autocomplete="off" spellcheck="false" aria-label="Room code" placeholder="ABCDE">
+            <div class="row"><button id="join-go" class="primary" type="button">Join</button><button id="join-back" type="button">Back</button></div>
+          </section>
+          <p id="lobby-status" role="status"></p>
+          <p id="lobby-load" class="hint">Loading the court…</p>
+          <p class="hint">Move with WASD or the left stick. Tap Space or the bottom face button once when the ball comes to you: the shot assist steps in and swings.</p>
+        </div>
+      </div>
+      <div id="online-bar" hidden><span id="online-text">Online 1v1</span><button id="mic" type="button" aria-pressed="false">Mic off</button><button id="rematch" type="button" hidden>Rematch</button><button id="leave" type="button">Leave</button></div>
+      <div id="online-notice" hidden><div class="card"><h2 id="notice-text">Connection lost.</h2><p>The match has ended. You can open a new room from the lobby.</p><div class="row"><button id="notice-back" class="primary" type="button">Back to lobby</button></div></div></div>
+    </div>
+  </main>
+  <footer><span><span id="control-hint">Private online preview. Use a keyboard or press a button on your controller.</span> <span class="voice-disclosure">Match voices are AI-generated.</span></span><a href="credits.txt" target="_blank" rel="noopener">Credits</a></footer>
+  <script src="match-voices.js?v=f40d53c24605"></script>
+  <script src="peerjs.min.js?v=1.5.5"></script>
+  <script src="mqtt-mini.js?v=1"></script>
+  <script src="online.js?v=online-202612050747-1"></script>
+  <script>
+    const canvas = document.getElementById("game");
+    const loading = document.getElementById("loading");
+    const status = document.getElementById("status");
+    const progress = document.getElementById("progress");
+    const fullscreen = document.getElementById("fullscreen");
+    const retry = document.getElementById("retry");
+    const build = "Build/";
+    const config = {
+      arguments: [],
+      dataUrl: build + "1d27c5ac134a56b055100c6abf40f7f0.data.unityweb",
+      frameworkUrl: build + "74595fce6d6671d67cc00496f549b82d.framework.js.unityweb",
+      codeUrl: build + "9ab5185c81b08f17e31291e33c1df4ea.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Padel Prototype",
+      productName: "Padel 2.0",
+      productVersion: "online-202612050747",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.25),
+      showBanner: (message, type) => {
+        if (type === "error") showError(message);
+        else console.warn(message);
+      }
+    };
+    function showError(message) {
+      console.error(message);
+      status.textContent = "The court couldn’t open. Check your connection and browser graphics settings, then try again.";
+      loading.hidden = false;
+      progress.hidden = true;
+      retry.hidden = false;
+      document.body.dataset.state = "error";
+    }
+    retry.addEventListener("click", () => location.reload());
+    const loader = document.createElement("script");
+    loader.src = build + "eb838ddac227b035948ac8348f9672f5.loader.js";
+    loader.onerror = () => showError("The Unity loader could not be downloaded.");
+    loader.onload = () => {
+      createUnityInstance(canvas, config, value => {
+        progress.value = value;
+        document.getElementById("lobby-load").textContent = "Loading the court… " + Math.round(value * 100) + "%";
+        if (value >= .9) status.textContent = "Preparing the players…";
+      }).then(player => {
+        window.padelNet.attachUnity(player);
+        document.getElementById("lobby-load").textContent = "The court is ready.";
+        loading.hidden = true;
+        document.body.dataset.state = "playing";
+        fullscreen.disabled = false;
+        fullscreen.addEventListener("click", () => player.SetFullscreen(1));
+        const gl = canvas.getContext("webgl2");
+        const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+        if (info && /swiftshader|llvmpipe|basic render driver|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
+          document.getElementById("control-hint").textContent = "Software graphics detected. Turn on graphics acceleration in your browser settings and restart the browser for smoother play.";
+        }
+      }).catch(showError);
+    };
+    document.body.appendChild(loader);
+  </script>
+</body>
+</html>

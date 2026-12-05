@@ -1,0 +1,49 @@
+# Recorded court audio sources
+
+## Padel racket impacts — November 18, 2026
+
+The nine racket families each use three individual takes cut from two actual padel recordings. The performance selects the next take with each hit, preserving the contact sound and the first natural court reflections. Stroke names are game assignments for the chosen timbres. The original authors identified the sport and did not label individual strokes.
+
+| Recording | Creator and source | License |
+| --- | --- | --- |
+| *padel 2 edit*, sound 816833 | [Luisa_Sanchez on Freesound](https://freesound.org/people/Luisa_Sanchez/sounds/816833/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| *padel bo / padel training*, sound 790875 | [MAPASONORALCOVER on Freesound](https://freesound.org/people/MAPASONORALCOVER/sounds/790875/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+Both creators published playable HQ MP3 previews. The preparation isolates individual attacks, removes low rumble, filters the different stroke families and fades the late ambience. A separate low-level sweet-contact reflection uses the decay from the Alcover training court. The 28 shipped effects are mono 44.1 kHz PCM. Original source pages, preview URLs, hashes, cue times, output hashes and the reproducible preparation script are in `ExternalAssets/PadelCourtRecording-20261118`.
+
+## November 2, 2026 court recordings and earlier racket set
+
+These short effects are locally prepared adaptations of real racket/ball and glass recordings. All three publisher pages explicitly identify **Creative Commons Zero (CC0-1.0)**. Optional creator credit is retained here.
+
+| Recording / creator | Publisher page | Prepared use |
+| --- | --- | --- |
+| **Tennis.wav**, 13FPanska_Marval_Lukas, sound379335 | https://freesound.org/people/13FPanska_Marval_Lukas/sounds/379335/ | Three selected racket/ball transients form nine short, differently filtered shot-family WAVs. Source is a tennis-racquet recording, not a claimed padel-specific recording. |
+| **Sports Tennis Ball Bouncing**, amsaenz03, sound788264 | https://freesound.org/people/amsaenz03/sounds/788264/ | Three isolated court-ball bounces, used in a deterministic rotation. |
+| **hit - glass - window 01.wav**, Anthousai, sound406261 | https://freesound.org/people/Anthousai/sounds/406261/ | One short, filtered glass-window thud/resonance; no breaking/shattering sound. |
+
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+**Source quality:** the downloaded files are the pages' explicitly published **public HQ MP3 previews**, not the original lossless uploads. The exact CDN URLs, local SHA256 values and processing choices are retained under `ExternalAssets/AudioUpgrade-20261102`. No account, authentication bypass, paid service or runtime network request was used.
+
+The outputs are mono44.1kHz16-bitPCM WAV files. Each contains one isolated event with an edge/tail fade, gentle rumble/hiss filtering and conservative peak normalization. Prepared peaks are no greater than0.63, with zero full-scale clipped PCM samples. This is an offline file measurement, not a claim that the entire game's mix or subjective listening quality has passed.
+
+`PrepareRecordedAudio.py` reproduces the exact crops, filters, fades and normalization with the downloaded MIT **miniaudio1.71** decoder; the authoring tool and its licenses remain outside Unity's `Assets`. `PreparedAudioReport.json` records source crop times, duration, filters, peak/RMS and output hashes. `RecordedAudioAudition.wav` plus its cue sheet provide a dry listening comparison artifact.
+
+The existing procedural sound generators remain a per-clip fallback. The game retains the existing shot/surface event timing and logical feedback labels. This asset folder does not alter contacts, ball physics, reach or scoring.
+
+## Audience and sandy footwork additions — November 16, 2026
+
+The following additional publisher-provided HQ MP3 previews are explicitly **CC0-1.0** on their original pages. The preparation uses these public previews, not the lossless original uploads. Creator credit is retained voluntarily.
+
+| Recording / creator | Publisher page | Shipped derivatives |
+| --- | --- | --- |
+| **Clap_ses2.wav**, freesound | https://freesound.org/people/freesound/sounds/25293/ | `CrowdApplause.wav`, a faded 2.6-second stereo applause excerpt from 4.8–7.4s, excluding the opening cue tone; small per-channel energy balance retains stereo width and total RMS |
+| **Claping_ses1.wav**, freesound | https://freesound.org/people/freesound/sounds/25295/ | `CrowdCelebration.wav`, a faded 3.2-second stereo applause excerpt |
+| **Walla_ses1.wav**, freesound | https://freesound.org/people/freesound/sounds/25288/ | `CrowdBed.wav`, a quiet, filtered, crossfaded 12-second stereo audience loop |
+| **Steps_Fine_Snow_Or_Sand_Strong_29**, BlondPanda | https://freesound.org/people/BlondPanda/sounds/778568/ | `TurfStep1.wav`, `TurfSlide.wav` |
+| **Steps_Fine_Snow_Or_Sand_Strong_27**, BlondPanda | https://freesound.org/people/BlondPanda/sounds/778566/ | `TurfStep2.wav`, `TurfScuff.wav` |
+| **Steps_Fine_Snow_Or_Sand_Strong_02**, BlondPanda | https://freesound.org/people/BlondPanda/sounds/778540/ | `TurfStep3.wav` |
+
+The audience recordings were made by Freesound at the 2006 CaixaForum audience performance. They are audience foley, not a recording of a professional padel match. The grainy footstep recordings are adapted fine-sand/snow foley, not claimed recordings of shoes on this game's turf. They replace the pronounced rubber squeak with restrained sandy steps and brushed cuts.
+
+Exact source URLs, source SHA-256, publisher/license HTML, crop times, EQ, fades, normalization and derivative hashes are retained under `ExternalAssets/AudioEvolution-20261116`. `PrepareAudienceAndFootwork.py` reproduces the 44.1kHz 16-bit PCM outputs using the already-isolated MIT miniaudio decoder. Measured peaks are at most 0.50, with no full-scale PCM samples. These measurements do not certify subjective sound quality or the whole game's output mix.

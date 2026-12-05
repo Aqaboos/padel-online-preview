@@ -1,0 +1,21 @@
+# Cotton Jersey material detail
+
+Source asset: **Cotton Jersey**, Poly Haven.
+
+- Asset page: https://polyhaven.com/a/cotton_jersey
+- Photography: **colormass**. Processing: **Rico Cilliers**.
+- License: **CC0 1.0 Universal**. Official asset/license pages permit personal and commercial use and redistribution. Attribution is appreciated, not required by CC0.
+- License page: https://polyhaven.com/license
+- Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+- Downloaded: 2026-11-02, original 1K PNG maps. Upstream file metadata and checksums are preserved in `ExternalAssets/Upgrade-20261102/Sources/CottonJersey/polyhaven-files.json`.
+
+Modified locally using downloaded open-source **ImageMagick 7.1.2-35**:
+
+- `JerseyDetailNormal.png`: original OpenGL tangent-space normal, filtered to512x512, vector-renormalized, rounded to8-bit RGB. Import as **NormalMap**, linear, no green-channel flip.
+- `JerseySurface.png`: 512x512 linear RGB data. **R**=neutral textile luminance (source beige removed, approximately0.4–0.62); **G**=roughness; **B**=ambient occlusion. Not a replacement color atlas. Import linear/sRGB disabled, Repeat, mipmaps.
+
+The source textile repeats over approximately0.3m. Apply detail only to existing jersey/shorts cloth masks. Preserve original skin, socks, court-shoe masks, team palette, and authored broad folds. Start with a subtle normal strength around0.2–0.35 and inspect close-up and gameplay-distance views.
+
+ImageMagick is a build-time preparation tool outside `Assets`, not a new game runtime dependency. Its downloaded archive, publisher digest, unchanged LICENSE/NOTICE and version output remain under `ExternalAssets/Upgrade-20261102`. The reproducible preparation script is `PreparePlayerSurfaceAssets.ps1` in that folder.
+
+Powered by Poly Haven: https://polyhaven.com (the public metadata API was used during this one-time local preparation; the shipped game does not call the API).

@@ -1,0 +1,8 @@
+# Quaternius Ultimate Modular Men Candidates
+
+- Candidate files: `UltimateModular_Beach.fbx` and `UltimateModular_Casual2.fbx`
+- Source pack: Quaternius Ultimate Modular Men Pack
+- Official source: https://quaternius.com/packs/ultimatemodularcharacters.html
+- License: CC0
+
+These FBX files were obtained through a partial Google Drive retrieval. No separate downloaded license file was available in that retrieval, so this note records the source and license information from the official pack page.
