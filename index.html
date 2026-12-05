@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Padel 2.0">
   <title>Padel 2.0 · Online 1v1 preview</title>
   <style>
@@ -77,7 +77,7 @@
       main { align-items: start; } header, footer { padding-block: .2rem; } #stage { width: min(100%,calc((100dvh - 4.75rem) * 16 / 9)); }
     }
   </style>
-  <link rel="stylesheet" href="pro-pad.css?v=online-202612051111-2">
+  <link rel="stylesheet" href="pro-pad.css?v=online-202612051144-4">
 </head>
 <body>
   <header><h1>Padel <span class="edition">2.0</span><span class="tag">Online preview</span></h1><div class="controls"><button id="install-app" type="button" hidden>Install app</button><button id="match-voices" type="button" aria-pressed="false">Enable voices</button><button id="fullscreen" disabled>Full screen</button></div></header>
@@ -179,8 +179,8 @@
   <script src="match-voices.js?v=f40d53c24605"></script>
   <script src="peerjs.min.js?v=1.5.5"></script>
   <script src="mqtt-mini.js?v=1"></script>
-  <script src="pro-pad.js?v=online-202612051111-2"></script>
-  <script src="online.js?v=online-202612051111-1"></script>
+  <script src="pro-pad.js?v=online-202612051144-4"></script>
+  <script src="online.js?v=online-202612051144-1"></script>
   <script>
     const canvas = document.getElementById("game");
     const loading = document.getElementById("loading");
@@ -190,10 +190,10 @@
     const fullscreen = document.getElementById("fullscreen");
     const retry = document.getElementById("retry");
     const fallbackFiles = {
-      loader: "Build/45d2b00b869e068e8f2f823403450220.loader.js",
+      loader: "Build/62c9d41dde3fb5ddf4c192ac67de72ef.loader.js",
       framework: "Build/470c1028e4932691356d63673957a54b.framework.js.unityweb",
-      data: "Build/83870be80ae42673dac5d7aa14bf88a4.data.unityweb",
-      wasm: "Build/e16c9c7d9bd6fc30fbad3c13222fe8de.wasm.unityweb"
+      data: "Build/32add609404029e9dbb5ad8a39ce315c.data.unityweb",
+      wasm: "Build/da2c5375a3994e1bd46e1e35433dfdaa.wasm.unityweb"
     };
     const isOldBrowserError = error => /WebAssembly 2023/.test(String(error && error.message || error));
     function showError(message, oldBrowser) {
@@ -228,7 +228,7 @@
           streamingAssetsUrl: "StreamingAssets",
           companyName: "Padel Prototype",
           productName: "Padel 2.0",
-          productVersion: "online-202612051111",
+          productVersion: "online-202612051144",
           matchWebGLToCanvasSize: false,
           devicePixelRatio: window.padelProPad ? window.padelProPad.effectiveDpr() : Math.min(window.devicePixelRatio || 1, 1.5),
           showBanner: (message, type) => {

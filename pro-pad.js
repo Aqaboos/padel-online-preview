@@ -7,9 +7,17 @@
   const isIPhone = /iphone|ipod/i.test(navigator.userAgent);
   const isIPad = /ipad/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const isTouchPrimary = window.matchMedia("(pointer: coarse)").matches || isIPhone || isIPad || /android/i.test(navigator.userAgent);
-  const isPhoneDevice = isTouchPrimary && !isIPad && Math.min(window.innerWidth, window.innerHeight) < 700;
+  let isTablet = false;
+  let isPhoneDevice = false;
 
-  document.body.dataset.device = isPhoneDevice ? "mobile" : isIPad ? "ipad" : "desktop";
+  function updateDeviceClass() {
+    const shortSide = Math.min(window.innerWidth, window.innerHeight);
+    isTablet = isIPad || (isTouchPrimary && !isIPhone && shortSide >= 650);
+    isPhoneDevice = isTouchPrimary && !isTablet && shortSide < 700;
+    document.body.dataset.device = isPhoneDevice ? "mobile" : isTablet ? "ipad" : "desktop";
+    return { tablet: isTablet, phone: isPhoneDevice };
+  }
+  updateDeviceClass();
   document.body.dataset.touch = isTouchPrimary ? "1" : "0";
   document.body.dataset.playing = "0";
 
@@ -114,7 +122,8 @@
       padBtn.dataset.active = controlScheme === "pad" ? "true" : "false";
     }
     if (wideBtn) {
-      wideBtn.hidden = isIPad || (!isPhoneDevice && window.innerWidth > window.innerHeight);
+      const { tablet, phone } = updateDeviceClass();
+      wideBtn.hidden = tablet || (!phone && window.innerWidth > window.innerHeight);
       wideBtn.textContent = wideRotated ? "↺ Portrait" : "Wide";
       wideBtn.dataset.active = wideRotated ? "true" : "false";
     }
@@ -344,26 +353,32 @@
   }
 
   function autoLandscapeForPlay() {
-    if (!isPhoneDevice || isIPad || userChosePortrait || wideRotated) return;
+    const { tablet, phone } = updateDeviceClass();
+    if (!phone || tablet || userChosePortrait || wideRotated) return;
     if (window.innerHeight <= window.innerWidth) return;
     setWideRotated(true);
     maybeShowTurnHint();
   }
 
   window.addEventListener("resize", () => {
+    updateDeviceClass();
     if (wideRotated && window.innerWidth > window.innerHeight) setWideRotated(false);
     syncCanvasBackingSize();
     syncUiLabels();
   });
-  window.addEventListener("orientationchange", () => setTimeout(() => { syncCanvasBackingSize(); syncUiLabels(); }, 80));
+  window.addEventListener("orientationchange", () => setTimeout(() => { updateDeviceClass(); syncCanvasBackingSize(); syncUiLabels(); }, 80));
 
   // ---- Touch Pro Pad: Left Stick + 4-Button Shot Diamond ----
   const stickZone = $("stick-zone");
+  const stickBase = stickZone?.querySelector(".stick-base");
   const stickKnob = $("stick-knob");
   const psButtons = Array.from(document.querySelectorAll(".ps-btn"));
   let stickPointerId = null, stickCenterX = 0, stickCenterY = 0, lastStickSent = "0,0";
-  const stickRadius = 38;
   const heldButtons = [];
+
+  function getStickRadius() {
+    return Math.max(32, Math.round((stickBase?.clientWidth || 96) * 0.36));
+  }
 
   function pushStick(nx, ny) {
     const sx = Math.abs(nx) < 0.08 ? 0 : Math.round(nx * 100) / 100;
@@ -373,13 +388,14 @@
   }
 
   function updateStick(dx, dy) {
+    const r = getStickRadius();
     const dist = Math.hypot(dx, dy);
-    const clamped = Math.min(dist, stickRadius);
+    const clamped = Math.min(dist, r);
     const angle = Math.atan2(dy, dx);
     const ox = dist > 0.001 ? Math.cos(angle) * clamped : 0;
     const oy = dist > 0.001 ? Math.sin(angle) * clamped : 0;
     if (stickKnob) stickKnob.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px)`;
-    pushStick(ox / stickRadius, -oy / stickRadius);
+    pushStick(ox / r, -oy / r);
   }
 
   function stickDelta(e) {

@@ -68,19 +68,19 @@ html.app, body[data-touch="1"] {
 
 .app-refresh {
   position: absolute;
-  top: max(.5rem, env(safe-area-inset-top, 0px));
-  right: max(.5rem, env(safe-area-inset-right, 0px));
+  top: max(clamp(.5rem, 3.2dvh, 2.05rem), calc(env(safe-area-inset-top, 0px) + clamp(.25rem, 1dvh, .9rem)));
+  right: max(clamp(.5rem, 1.4vmin, 1.1rem), env(safe-area-inset-right, 0px));
   z-index: 35;
-  width: 2.05rem;
-  height: 2.05rem;
+  width: clamp(2rem, 3.4vmin, 2.6rem);
+  height: clamp(2rem, 3.4vmin, 2.6rem);
   padding: 0;
   border-radius: 999px;
   display: grid;
   place-items: center;
-  font-size: 1rem;
+  font-size: clamp(.98rem, 1.6vmin, 1.25rem);
   font-weight: 800;
   line-height: 1;
-  background: rgba(11, 24, 30, 0.76);
+  background: rgba(11, 24, 30, 0.80);
   border: 1px solid var(--edge);
   backdrop-filter: blur(8px);
   color: var(--text);
@@ -192,10 +192,10 @@ body[data-wide="rotated"] #stage {
 .diff-opt { border: 0; background: transparent; color: var(--muted); font-size: .78rem; font-weight: 700; padding: .28rem .52rem; border-radius: .34rem; }
 .diff-opt.active { background: var(--lime); color: #0d1f1f; }
 
-/* Compact top-center quick bar during play (keeps Unity top-left score & top-right card clear) */
+/* Fluid top-center quick bar during play (scales cleanly from compact phones to iPad Pro & desktop) */
 .play-top {
   position: absolute;
-  top: max(.32rem, env(safe-area-inset-top, 0px));
+  top: max(clamp(.42rem, 3.2dvh, 2.05rem), calc(env(safe-area-inset-top, 0px) + clamp(.2rem, 1dvh, .9rem)));
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
@@ -204,7 +204,7 @@ body[data-wide="rotated"] #stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .24rem;
+  gap: clamp(.22rem, .55vmin, .42rem);
   flex-wrap: wrap;
   pointer-events: none;
 }
@@ -213,13 +213,13 @@ body[data-wide="rotated"] #stage {
   pointer-events: auto;
   border: 1px solid var(--edge);
   border-radius: 999px;
-  background: rgba(11, 24, 30, 0.72);
+  background: rgba(11, 24, 30, 0.82);
   backdrop-filter: blur(8px);
   color: var(--text);
-  font-size: .68rem;
+  font-size: clamp(.65rem, 1.32vmin, .95rem);
   font-weight: 750;
-  padding: .18rem .46rem;
-  min-height: 1.48rem;
+  padding: clamp(.16rem, .45vmin, .36rem) clamp(.42rem, .95vmin, .72rem);
+  min-height: clamp(1.45rem, 2.8vmin, 2.15rem);
   line-height: 1.1;
   white-space: nowrap;
   touch-action: manipulation;
@@ -228,24 +228,34 @@ body[data-wide="rotated"] #stage {
 .play-chip[data-active="true"] { border-color: var(--lime); color: var(--lime); }
 html:not(.app) body:not([data-touch="1"]) #play-voices { display: none; }
 body[data-wide="rotated"] .play-top {
-  top: .24rem;
+  top: .28rem;
   max-width: calc(100% - 2rem);
 }
 body[data-wide="rotated"] .play-chip { font-size: .62rem; padding: .14rem .38rem; min-height: 1.34rem; }
 
-/* Compact single-row status bar at bottom-center so it clears Pro Pad thumbstick & shot diamond */
+/* Compact single-row status bar at bottom-center (scales cleanly across phone & iPad) */
 #online-bar {
   left: 50% !important;
-  bottom: max(.32rem, env(safe-area-inset-bottom, 0px)) !important;
+  bottom: max(clamp(.3rem, 1.5dvh, 1.15rem), calc(env(safe-area-inset-bottom, 0px) + clamp(.2rem, .7dvh, .6rem))) !important;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 1rem);
   justify-content: center;
   flex-wrap: nowrap !important;
   white-space: nowrap;
-  font-size: .7rem !important;
+  gap: clamp(.32rem, .65vmin, .52rem);
+  font-size: clamp(.68rem, 1.35vmin, .94rem) !important;
 }
-#online-text { overflow: hidden; text-overflow: ellipsis; max-width: 56vw; }
+#online-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 56vw;
+  padding: clamp(.22rem, .45vmin, .34rem) clamp(.48rem, .9vmin, .72rem);
+}
+#online-bar button {
+  font-size: clamp(.68rem, 1.3vmin, .9rem);
+  padding: clamp(.2rem, .4vmin, .32rem) clamp(.5rem, .95vmin, .75rem);
+}
 body[data-wide="rotated"] #online-bar {
   bottom: .24rem !important;
   font-size: .64rem !important;
@@ -283,16 +293,16 @@ body[data-controls="pad"] #online-text { max-width: 34vw; }
 }
 .pause-menu[hidden] { display: none; }
 .pause-card {
-  width: min(19rem, 100%);
+  width: min(clamp(18.5rem, 32vmin, 23rem), 100%);
   max-height: 100%;
   overflow: auto;
   background: var(--glass-strong);
   border: 1px solid var(--edge);
   border-radius: .85rem;
-  padding: .85rem .95rem;
+  padding: clamp(.85rem, 1.5vmin, 1.1rem) clamp(.95rem, 1.8vmin, 1.2rem);
   display: flex;
   flex-direction: column;
-  gap: .38rem;
+  gap: clamp(.38rem, .7vmin, .5rem);
   box-shadow: 0 1rem 2.5rem rgba(0,0,0,.55);
 }
 .pause-card h3 { margin: 0 0 .2rem; text-align: center; font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; }
@@ -301,43 +311,43 @@ body[data-controls="pad"] #online-text { max-width: 34vw; }
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: .42rem .68rem;
+  padding: clamp(.42rem, .7vmin, .58rem) clamp(.68rem, 1.1vmin, .88rem);
   border-radius: .5rem;
   border: 1px solid var(--edge);
   background: rgba(16, 36, 40, 0.85);
   color: var(--text);
-  font-size: .8rem;
+  font-size: clamp(.8rem, 1.25vmin, .94rem);
   font-weight: 700;
 }
 .pause-btn b { color: var(--lime); }
 .pause-btn.resume { justify-content: center; background: var(--lime); color: #0d1f1f; border-color: var(--lime); font-weight: 800; }
 
-/* Left virtual thumbstick */
+/* Fluid Left virtual thumbstick (scales from compact phones up to iPad Pro) */
 .stick-zone {
   position: absolute;
-  left: max(.9rem, env(safe-area-inset-left, 0px));
-  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  left: max(clamp(.8rem, 2.4vmin, 1.85rem), env(safe-area-inset-left, 0px));
+  bottom: max(clamp(.85rem, 2.8vmin, 2.2rem), calc(env(safe-area-inset-bottom, 0px) + clamp(.3rem, 1.1vmin, 1.1rem)));
   z-index: 16;
-  width: 7.2rem;
-  height: 7.2rem;
+  width: clamp(6.2rem, 21.5vmin, 11.6rem);
+  height: clamp(6.2rem, 21.5vmin, 11.6rem);
   display: grid;
   place-items: center;
   touch-action: none;
 }
 .stick-base {
   position: relative;
-  width: 6rem;
-  height: 6rem;
+  width: 82%;
+  height: 82%;
   border-radius: 50%;
   background: rgba(11, 24, 30, 0.46);
-  border: 2px solid rgba(180, 215, 232, 0.36);
+  border: 2px solid rgba(180, 215, 232, 0.38);
   backdrop-filter: blur(4px);
   display: grid;
   place-items: center;
 }
 .stick-knob {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 42%;
+  height: 42%;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, rgba(235, 248, 255, 0.92), rgba(140, 182, 204, 0.78));
   border: 2px solid rgba(255, 255, 255, 0.55);
@@ -349,28 +359,29 @@ body[data-controls="pad"] #online-text { max-width: 34vw; }
 .stick-zone.active .stick-knob { background: var(--lime); border-color: #fff; }
 .stick-caption {
   position: absolute;
-  bottom: -.2rem;
-  font-size: .6rem;
+  bottom: clamp(-.38rem, -.45vmin, -.18rem);
+  font-size: clamp(.58rem, 1.15vmin, .84rem);
   font-weight: 800;
   letter-spacing: .08em;
   color: rgba(214, 230, 238, 0.75);
   pointer-events: none;
 }
 
-/* Right Pro Pad 4-button diamond */
+/* Fluid Right Pro Pad 4-button diamond (empty corners pass pointer events through) */
 .ps-pad {
   position: absolute;
-  right: max(.85rem, env(safe-area-inset-right, 0px));
-  bottom: max(.85rem, env(safe-area-inset-bottom, 0px));
+  right: max(clamp(.8rem, 2.4vmin, 1.85rem), env(safe-area-inset-right, 0px));
+  bottom: max(clamp(.7rem, 2.5vmin, 1.95rem), calc(env(safe-area-inset-bottom, 0px) + clamp(.25rem, 1vmin, 1rem)));
   z-index: 16;
-  width: 10.2rem;
-  height: 10.2rem;
+  width: clamp(9.0rem, 27vmin, 16.0rem);
+  height: clamp(9.0rem, 27vmin, 16.0rem);
   touch-action: none;
+  pointer-events: none;
 }
 .ps-btn {
   position: absolute;
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 36%;
+  height: 36%;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.28);
   background: rgba(11, 22, 32, 0.68);
@@ -384,9 +395,10 @@ body[data-controls="pad"] #online-text { max-width: 34vw; }
   color: var(--text);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
   touch-action: none;
+  pointer-events: auto;
 }
-.ps-sym { font-size: 1.08rem; font-weight: 900; line-height: 1; }
-.ps-lbl { font-size: .5rem; font-weight: 850; letter-spacing: .04em; color: rgba(240, 245, 248, 0.9); line-height: 1; }
+.ps-sym { font-size: clamp(.98rem, 2.2vmin, 1.6rem); font-weight: 900; line-height: 1; }
+.ps-lbl { font-size: clamp(.48rem, 1.05vmin, .78rem); font-weight: 850; letter-spacing: .04em; color: rgba(240, 245, 248, 0.9); line-height: 1; }
 .ps-north { top: 0; left: 50%; transform: translateX(-50%); color: var(--ps-tri); border-color: rgba(62, 226, 180, 0.58); }
 .ps-west  { top: 50%; left: 0; transform: translateY(-50%); color: var(--ps-sq);  border-color: rgba(242, 122, 184, 0.58); }
 .ps-east  { top: 50%; right: 0; transform: translateY(-50%); color: var(--ps-cir); border-color: rgba(255, 112, 96, 0.58); }
@@ -401,16 +413,11 @@ body:not([data-controls="pad"]) .stick-zone { display: none; }
 body[data-playing="0"] .ps-pad,
 body[data-playing="0"] .stick-zone { display: none; }
 
-/* Compact sizes on landscape/rotated phones */
+/* Compact sizes on rotated portrait phones */
 body[data-wide="rotated"] .stick-zone { width: 6.1rem; height: 6.1rem; left: max(.95rem, env(safe-area-inset-top, 0px)); bottom: .7rem; }
-body[data-wide="rotated"] .stick-base { width: 5.1rem; height: 5.1rem; }
-body[data-wide="rotated"] .stick-knob { width: 2.15rem; height: 2.15rem; }
+body[data-wide="rotated"] .stick-base { width: 82%; height: 82%; }
+body[data-wide="rotated"] .stick-knob { width: 42%; height: 42%; }
 body[data-wide="rotated"] .ps-pad { width: 8.8rem; height: 8.8rem; right: max(.95rem, env(safe-area-inset-bottom, 0px)); bottom: .55rem; }
-body[data-wide="rotated"] .ps-btn { width: 3rem; height: 3rem; }
-@media (max-height: 460px) and (orientation: landscape) {
-  .stick-zone { width: 6.1rem; height: 6.1rem; bottom: .7rem; }
-  .stick-base { width: 5.1rem; height: 5.1rem; }
-  .stick-knob { width: 2.15rem; height: 2.15rem; }
-  .ps-pad { width: 8.8rem; height: 8.8rem; bottom: .55rem; }
-  .ps-btn { width: 3rem; height: 3rem; }
-}
+body[data-wide="rotated"] .ps-btn { width: 35%; height: 35%; }
+body[data-wide="rotated"] .ps-sym { font-size: .95rem; }
+body[data-wide="rotated"] .ps-lbl { font-size: .46rem; }
