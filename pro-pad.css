@@ -12,6 +12,138 @@
   --ps-x: #70ccff;
 }
 
+html, body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+html.app, body[data-touch="1"] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Native splash card & corner reload button */
+#loading {
+  background: radial-gradient(circle at 50% 35%, #163737 0%, #091517 75%);
+  padding: max(1rem, env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left, 0px));
+}
+.splash-card {
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+  width: min(21rem, 100%);
+  text-align: center;
+}
+.splash-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 22%;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .55), 0 0 0 1px rgba(193, 239, 103, .28);
+}
+.splash-title {
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -.03em;
+}
+.splash-bar-row {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: min(17rem, 100%);
+}
+.splash-bar-row progress {
+  flex: 1 1 auto;
+  width: auto;
+  height: .42rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+#loading-pct {
+  min-width: 2.6ch;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+
+.app-refresh {
+  position: absolute;
+  top: max(.5rem, env(safe-area-inset-top, 0px));
+  right: max(.5rem, env(safe-area-inset-right, 0px));
+  z-index: 35;
+  width: 2.05rem;
+  height: 2.05rem;
+  padding: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  background: rgba(11, 24, 30, 0.76);
+  border: 1px solid var(--edge);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  touch-action: manipulation;
+}
+.app-refresh:hover { border-color: var(--lime); color: var(--lime); }
+body[data-playing="1"] #app-refresh { display: none; }
+body[data-wide="rotated"] #app-refresh {
+  top: .45rem;
+  right: max(.6rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* Native glass lobby card + in-app header brand & mobile install button */
+#lobby {
+  padding: max(.65rem, env(safe-area-inset-top, 0px)) max(.75rem, env(safe-area-inset-right, 0px)) max(.65rem, env(safe-area-inset-bottom, 0px)) max(.75rem, env(safe-area-inset-left, 0px));
+}
+#lobby .card {
+  background: rgba(13, 32, 34, 0.90);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(130, 180, 204, 0.28);
+  border-radius: 1rem;
+}
+.card-brand {
+  display: none;
+  align-items: center;
+  gap: .45rem;
+  margin-bottom: .5rem;
+  font-weight: 750;
+  font-size: 1rem;
+  letter-spacing: -.025em;
+}
+.card-brand img {
+  width: 26px;
+  height: 26px;
+  border-radius: 22%;
+  box-shadow: 0 0 0 1px rgba(193, 239, 103, .25);
+}
+.card-brand .tag { margin-left: .15rem; vertical-align: 0; }
+html.app .card-brand,
+body[data-touch="1"] .card-brand { display: flex; }
+
+.lobby-install {
+  margin-top: .55rem;
+  width: 100%;
+  padding: .42rem .75rem;
+  font-size: .82rem;
+  font-weight: 700;
+  border-radius: .55rem;
+  background: rgba(193, 239, 103, 0.10);
+  border: 1px dashed rgba(193, 239, 103, 0.48);
+  color: var(--lime);
+  touch-action: manipulation;
+}
+.lobby-install[hidden] { display: none; }
+
+@media (max-width: 560px), (max-height: 500px) {
+  #lobby .card { padding: .8rem .95rem .85rem; }
+  #lobby .card h2 { font-size: 1.08rem; }
+  #lobby .card p { margin: .15rem 0 .55rem; font-size: .84rem; }
+  .ai-block { margin-top: .55rem; padding-top: .5rem; }
+  .hint { margin-top: .5rem; font-size: .76rem; }
+}
+
 /* Fill the screen cleanly on touch devices (phones & iPad) even in browser tabs */
 body[data-touch="1"] {
   grid-template-rows: minmax(0, 1fr);
@@ -94,7 +226,7 @@ body[data-wide="rotated"] #stage {
 }
 .play-chip:hover { border-color: var(--lime); }
 .play-chip[data-active="true"] { border-color: var(--lime); color: var(--lime); }
-body:not([data-touch="1"]) #play-voices { display: none; }
+html:not(.app) body:not([data-touch="1"]) #play-voices { display: none; }
 body[data-wide="rotated"] .play-top {
   top: .24rem;
   max-width: calc(100% - 2rem);

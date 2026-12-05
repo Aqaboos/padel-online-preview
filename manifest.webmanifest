@@ -1,6 +1,6 @@
 {
   "name": "Padel 2.0 Online",
-  "short_name": "Padel Online",
+  "short_name": "Padel 2.0",
   "description": "Play a friend online in Padel 2.0.",
   "start_url": "./",
   "scope": "./",
@@ -8,7 +8,7 @@
   "display_override": ["fullscreen", "standalone"],
   "orientation": "landscape",
   "background_color": "#081314",
-  "theme_color": "#102727",
+  "theme_color": "#081314",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#102727">
+  <meta name="theme-color" content="#081314">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Padel Online">
+  <meta name="apple-mobile-web-app-title" content="Padel 2.0">
   <title>Padel 2.0 · Online 1v1 preview</title>
   <style>
     :root { color-scheme: dark; font: 16px/1.4 "Barlow", "Segoe UI", sans-serif; color: #eef4ed; background: #0d181a; }
@@ -65,20 +65,19 @@
     #online-bar button { font-size: .78rem; padding: .2rem .55rem; background: rgba(25,53,53,.85); }
     #online-notice { position: absolute; inset: 0; z-index: 25; display: grid; place-items: center; background: rgba(8,19,20,.7); }
     #online-notice[hidden] { display: none; }
-    /* Home-screen app: no page header or footer, the court fills the screen inside the safe area. */
+    /* Home-screen app: no page header or footer, the court fills the screen edge-to-edge. */
     html.app body { grid-template-rows: minmax(0,1fr); background: #081314; }
     html.app header, html.app footer { display: none; }
-    html.app main { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-    html.app #stage { width: min(100%, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9)); }
-    .app-floating { position: absolute; bottom: .45rem; right: .5rem; z-index: 14; font-size: .72rem; padding: .2rem .55rem; background: rgba(25,53,53,.85); }
-    #install-tip { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 1rem; background: rgba(8,19,20,.6); }
+    html.app main { padding: 0; }
+    html.app #stage { position: fixed; inset: 0; width: 100vw; height: 100dvh; aspect-ratio: auto; }
+    #install-tip { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 1rem; background: rgba(8,19,20,.65); backdrop-filter: blur(4px); }
     #install-tip[hidden] { display: none; }
     @media (max-width: 560px) { footer { align-items: flex-end; } .voice-disclosure { display: block; margin: 0; } .controls button { padding-inline: .55rem; font-size: .88rem; } .code { font-size: 1.9rem; } }
     @media (max-height: 520px) and (orientation: landscape) {
       main { align-items: start; } header, footer { padding-block: .2rem; } #stage { width: min(100%,calc((100dvh - 4.75rem) * 16 / 9)); }
     }
   </style>
-  <link rel="stylesheet" href="pro-pad.css?v=online-202612051022-1">
+  <link rel="stylesheet" href="pro-pad.css?v=online-202612051111-2">
 </head>
 <body>
   <header><h1>Padel <span class="edition">2.0</span><span class="tag">Online preview</span></h1><div class="controls"><button id="install-app" type="button" hidden>Install app</button><button id="match-voices" type="button" aria-pressed="false">Enable voices</button><button id="fullscreen" disabled>Full screen</button></div></header>
@@ -86,10 +85,18 @@
     <div id="stage">
       <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Padel game court"></canvas>
       <div id="loading">
-        <p id="status" role="status">Opening the court…</p>
-        <progress id="progress" max="1" value="0" aria-label="Game download"></progress>
-        <button id="retry" hidden>Try again</button>
+        <div class="splash-card">
+          <img class="splash-icon" src="apple-touch-icon.png" alt="Padel 2.0" width="76" height="76">
+          <div class="splash-title">Padel <span class="edition">2.0</span><span class="tag">Online</span></div>
+          <p id="status" role="status">Opening the court…</p>
+          <div class="splash-bar-row">
+            <progress id="progress" max="1" value="0" aria-label="Game download"></progress>
+            <span id="loading-pct" aria-hidden="true">0%</span>
+          </div>
+          <button id="retry" hidden>Try again</button>
+        </div>
       </div>
+      <button id="app-refresh" type="button" class="app-refresh" aria-label="Reload app" title="Reload if stuck">↻</button>
       <div id="play-top" class="play-top" hidden>
         <button id="play-quality" type="button" class="play-chip" title="Graphics quality">Max FPS</button>
         <button id="play-controls" type="button" class="play-chip" title="Switch touch pad / keyboard">Pro Pad</button>
@@ -97,6 +104,7 @@
         <button id="play-1p" type="button" class="play-chip" title="First-person camera (V)">1P</button>
         <button id="play-voices" type="button" class="play-chip" title="Toggle umpire & player voices">🔊</button>
         <button id="play-wide" type="button" class="play-chip" title="Wide landscape view" hidden>Wide</button>
+        <button id="play-refresh" type="button" class="play-chip" aria-label="Reload app" title="Reload if stuck">↻</button>
         <button id="play-pause" type="button" class="play-chip" title="Options (P)">⏸</button>
       </div>
       <div id="turn-hint" class="turn-hint" hidden>↻ Rotate your phone sideways for full screen</div>
@@ -117,10 +125,16 @@
           <button type="button" class="pause-btn"><span>Graphics</span><b id="pause-quality">Max FPS</b></button>
           <button type="button" class="pause-btn"><span>Crowd</span><b id="pause-crowd">Auto (Off)</b></button>
           <button type="button" class="pause-btn"><span>Controls</span><b id="pause-controls">Pro Pad</b></button>
+          <button id="pause-reload" type="button" class="pause-btn"><span>App</span><b>↻ Reload</b></button>
         </div>
       </div>
       <div id="lobby" hidden>
         <div class="card">
+          <div class="card-brand">
+            <img src="apple-touch-icon.png" alt="" width="28" height="28">
+            <span>Padel <span class="edition">2.0</span></span>
+            <span class="tag">Online</span>
+          </div>
           <section id="lobby-home">
             <h2>Play a friend online</h2>
             <p>One of you creates a room. The other joins with the room code. You play a singles match: first to 3 games.</p>
@@ -135,6 +149,7 @@
                 </div>
               </div>
             </div>
+            <button id="lobby-install" type="button" class="lobby-install" hidden>＋ Add to Home Screen</button>
           </section>
           <section id="lobby-wait" hidden>
             <h2>Your room code</h2>
@@ -158,26 +173,27 @@
       <div id="online-notice" hidden><div class="card"><h2 id="notice-text">Connection lost.</h2><p>The match has ended. You can open a new room from the lobby.</p><div class="row"><button id="notice-back" class="primary" type="button">Back to lobby</button></div></div></div>
     </div>
   </main>
-  <div id="install-tip" hidden><div class="card"><h2>Add to Home Screen</h2><p>In Safari, tap the Share button, then “Add to Home Screen”. The game then opens full screen, like an app.</p><div class="row"><button type="button" class="primary">Got it</button></div></div></div>
+  <div id="install-tip" hidden><div class="card"><h2>Install Padel 2.0</h2><p>1. Tap the <strong>Share</strong> button in Safari.<br>2. Choose <strong>“Add to Home Screen”</strong>.</p><p class="hint" style="margin-top:.35rem">It opens full screen like a native app, with a small <strong>↻</strong> button if you ever need to reload.</p><div class="row"><button type="button" class="primary">Got it</button></div></div></div>
   <footer><span><span id="control-hint">Private online preview. Keyboard, controller, or touch Pro Pad.</span> <span class="voice-disclosure">Match voices are AI-generated.</span></span><a href="credits.txt" target="_blank" rel="noopener">Credits</a></footer>
-  <script src="app-shell.js?v=1"></script>
+  <script src="app-shell.js?v=2"></script>
   <script src="match-voices.js?v=f40d53c24605"></script>
   <script src="peerjs.min.js?v=1.5.5"></script>
   <script src="mqtt-mini.js?v=1"></script>
-  <script src="pro-pad.js?v=online-202612051022-1"></script>
-  <script src="online.js?v=online-202612051022-1"></script>
+  <script src="pro-pad.js?v=online-202612051111-2"></script>
+  <script src="online.js?v=online-202612051111-1"></script>
   <script>
     const canvas = document.getElementById("game");
     const loading = document.getElementById("loading");
     const status = document.getElementById("status");
     const progress = document.getElementById("progress");
+    const loadingPct = document.getElementById("loading-pct");
     const fullscreen = document.getElementById("fullscreen");
     const retry = document.getElementById("retry");
     const fallbackFiles = {
-      loader: "Build/d03c98dca07b7bfe85071f6a4f6d2b52.loader.js",
+      loader: "Build/45d2b00b869e068e8f2f823403450220.loader.js",
       framework: "Build/470c1028e4932691356d63673957a54b.framework.js.unityweb",
-      data: "Build/8eaea38b1385d27bc2e2a9816dfc7bbe.data.unityweb",
-      wasm: "Build/178789a4c970399a9416c58f75f796b5.wasm.unityweb"
+      data: "Build/83870be80ae42673dac5d7aa14bf88a4.data.unityweb",
+      wasm: "Build/e16c9c7d9bd6fc30fbad3c13222fe8de.wasm.unityweb"
     };
     const isOldBrowserError = error => /WebAssembly 2023/.test(String(error && error.message || error));
     function showError(message, oldBrowser) {
@@ -212,7 +228,7 @@
           streamingAssetsUrl: "StreamingAssets",
           companyName: "Padel Prototype",
           productName: "Padel 2.0",
-          productVersion: "online-202612051022",
+          productVersion: "online-202612051111",
           matchWebGLToCanvasSize: false,
           devicePixelRatio: window.padelProPad ? window.padelProPad.effectiveDpr() : Math.min(window.devicePixelRatio || 1, 1.5),
           showBanner: (message, type) => {
@@ -222,7 +238,9 @@
         };
         createUnityInstance(canvas, config, value => {
           progress.value = value;
-          document.getElementById("lobby-load").textContent = "Loading the court… " + Math.round(value * 100) + "%";
+          const pct = Math.round(value * 100);
+          if (loadingPct) loadingPct.textContent = pct + "%";
+          document.getElementById("lobby-load").textContent = "Loading the court… " + pct + "%";
           if (value >= .9) status.textContent = "Preparing the players…";
         }).then(player => {
           window.padelNet.attachUnity(player);

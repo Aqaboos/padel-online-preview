@@ -42,6 +42,8 @@
   let paused = false;
   let dprCap = 2;
   let turnTimer = 0;
+  let reloadArmed = false;
+  let reloadArmTimer = 0;
 
   const perf = {
     state: "idle",
@@ -127,6 +129,7 @@
     sendUnity("SetPostProcessing", pp ? "1" : "0");
     sendUnity("SetFrameCap", String(frameCap()));
     sendUnity("SetCrowdVisible", effectiveCrowdVisible() ? "1" : "0");
+    sendUnity("SetTouchPadActive", controlScheme === "pad" ? "1" : "0");
   }
 
   function cycleQuality(dir = 1) {
@@ -150,6 +153,7 @@
   function toggleControls() {
     controlScheme = controlScheme === "pad" ? "keyboard" : "pad";
     document.body.dataset.controls = controlScheme;
+    sendUnity("SetTouchPadActive", controlScheme === "pad" ? "1" : "0");
     syncUiLabels();
   }
 
@@ -473,29 +477,58 @@
     syncUiLabels();
   }
 
+  function resetReloadArm() {
+    reloadArmed = false;
+    clearTimeout(reloadArmTimer);
+    const pr = $("play-refresh");
+    if (pr) { pr.textContent = "↻"; pr.dataset.active = "false"; }
+  }
+
+  function syncPlayVoicesLabel() {
+    const mv = $("match-voices");
+    const pv = $("play-voices");
+    if (pv && mv) pv.dataset.active = mv.getAttribute("aria-pressed") === "true" ? "true" : "false";
+  }
+
   $("play-quality")?.addEventListener("click", () => { cycleQuality(1); refocusCanvas($("play-quality")); });
   $("play-controls")?.addEventListener("click", () => { toggleControls(); refocusCanvas($("play-controls")); });
   $("play-cam")?.addEventListener("click", () => { sendUnity("ToggleCamera"); refocusCanvas($("play-cam")); });
   $("play-1p")?.addEventListener("click", () => { sendUnity("ToggleFirstPerson"); refocusCanvas($("play-1p")); });
   $("play-voices")?.addEventListener("click", () => {
-    const mv = $("match-voices");
-    mv?.click();
-    const pv = $("play-voices");
-    if (pv && mv) pv.dataset.active = mv.getAttribute("aria-pressed") === "true" ? "true" : "false";
-    refocusCanvas(pv);
+    $("match-voices")?.click();
+    syncPlayVoicesLabel();
+    refocusCanvas($("play-voices"));
   });
+  $("match-voices")?.addEventListener("click", () => requestAnimationFrame(syncPlayVoicesLabel));
   $("play-wide")?.addEventListener("click", () => {
     userChosePortrait = wideRotated;
     setWideRotated(!wideRotated);
     if (wideRotated) maybeShowTurnHint();
     refocusCanvas($("play-wide"));
   });
+  $("play-refresh")?.addEventListener("click", () => {
+    const pr = $("play-refresh");
+    if (reloadArmed) {
+      resetReloadArm();
+      window.__padelHardReload ? window.__padelHardReload() : location.reload();
+      return;
+    }
+    reloadArmed = true;
+    if (pr) { pr.textContent = "↻ Reload?"; pr.dataset.active = "true"; }
+    clearTimeout(reloadArmTimer);
+    reloadArmTimer = setTimeout(resetReloadArm, 3000);
+    refocusCanvas(pr);
+  });
   $("play-pause")?.addEventListener("click", () => setPaused(!paused));
   $("pause-resume")?.addEventListener("click", () => setPaused(false));
   $("pause-quality")?.parentElement?.addEventListener("click", () => cycleQuality(1));
   $("pause-crowd")?.parentElement?.addEventListener("click", () => cycleCrowd());
   $("pause-controls")?.parentElement?.addEventListener("click", () => toggleControls());
+  $("pause-reload")?.addEventListener("click", () => {
+    window.__padelHardReload ? window.__padelHardReload() : location.reload();
+  });
   $("pause-menu")?.addEventListener("click", e => { if (e.target === $("pause-menu")) setPaused(false); });
+  syncPlayVoicesLabel();
 
   window.addEventListener("keydown", e => {
     if (e.repeat) return;
@@ -557,6 +590,7 @@
     onLobbyReturn() {
       playingMode = "";
       document.body.dataset.playing = "0";
+      resetReloadArm();
       setPaused(false);
       setWideRotated(false);
       const bar = $("play-top");
