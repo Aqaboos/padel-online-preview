@@ -77,7 +77,7 @@
       main { align-items: start; } header, footer { padding-block: .2rem; } #stage { width: min(100%,calc((100dvh - 4.75rem) * 16 / 9)); }
     }
   </style>
-  <link rel="stylesheet" href="pro-pad.css?v=online-202612051222-4">
+  <link rel="stylesheet" href="pro-pad.css?v=online-202612051247-4">
 </head>
 <body>
   <header><h1>Padel <span class="edition">2.0</span><span class="tag">Online preview</span></h1><div class="controls"><button id="install-app" type="button" hidden>Install app</button><button id="match-voices" type="button" aria-pressed="false">Enable voices</button><button id="fullscreen" disabled>Full screen</button></div></header>
@@ -179,8 +179,8 @@
   <script src="match-voices.js?v=f40d53c24605"></script>
   <script src="peerjs.min.js?v=1.5.5"></script>
   <script src="mqtt-mini.js?v=1"></script>
-  <script src="pro-pad.js?v=online-202612051222-4"></script>
-  <script src="online.js?v=online-202612051222-1"></script>
+  <script src="pro-pad.js?v=online-202612051247-4"></script>
+  <script src="online.js?v=online-202612051247-1"></script>
   <script>
     const canvas = document.getElementById("game");
     const loading = document.getElementById("loading");
@@ -190,10 +190,10 @@
     const fullscreen = document.getElementById("fullscreen");
     const retry = document.getElementById("retry");
     const fallbackFiles = {
-      loader: "Build/094ae04b8cdc5f896ace189f47468544.loader.js",
+      loader: "Build/1795b1cffff1cc5ea3a5c86f508731e6.loader.js",
       framework: "Build/470c1028e4932691356d63673957a54b.framework.js.unityweb",
-      data: "Build/e98eedc2e74326e7de3f5df55e731f82.data.unityweb",
-      wasm: "Build/6cc8de9501a1b0f73df7fa692f0e092b.wasm.unityweb"
+      data: "Build/c8d0cf5d454dfc3fff7ae06c2bc0269f.data.unityweb",
+      wasm: "Build/b66dab2cc7b6cd0a47ac2f88850ba4b0.wasm.unityweb"
     };
     const isOldBrowserError = error => /WebAssembly 2023/.test(String(error && error.message || error));
     function showError(message, oldBrowser) {
@@ -228,7 +228,7 @@
           streamingAssetsUrl: "StreamingAssets",
           companyName: "Padel Prototype",
           productName: "Padel 2.0",
-          productVersion: "online-202612051222",
+          productVersion: "online-202612051247",
           matchWebGLToCanvasSize: false,
           devicePixelRatio: window.padelProPad ? window.padelProPad.effectiveDpr() : Math.min(window.devicePixelRatio || 1, 1.5),
           showBanner: (message, type) => {
