@@ -1,0 +1,284 @@
+/* Pro Pad, Max FPS HUD, Pause menu & Phone/iPad responsive layout for Padel 2.0 Online */
+:root {
+  --edge: rgba(130, 180, 204, 0.30);
+  --glass: rgba(11, 24, 30, 0.78);
+  --glass-strong: rgba(10, 22, 26, 0.92);
+  --lime: #c1ef67;
+  --text: #eef4ed;
+  --muted: #a6b9b6;
+  --ps-tri: #3ee2b4;
+  --ps-sq: #f27ab8;
+  --ps-cir: #ff7060;
+  --ps-x: #70ccff;
+}
+
+/* Fill the screen cleanly on touch devices (phones & iPad) even in browser tabs */
+body[data-touch="1"] {
+  grid-template-rows: minmax(0, 1fr);
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body[data-touch="1"] header,
+body[data-touch="1"] footer { display: none; }
+body[data-touch="1"] main { padding: 0; }
+body[data-touch="1"] #stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  aspect-ratio: auto;
+}
+body[data-touch="1"] #game { touch-action: none; }
+
+/* Portrait phones rotate cleanly to wide landscape during play (never iPad) */
+body[data-wide="rotated"] #stage {
+  position: fixed;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 100dvh;
+  height: 100vw;
+  aspect-ratio: auto;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+}
+
+/* Lobby AI row */
+.ai-block {
+  margin-top: .75rem;
+  padding-top: .7rem;
+  border-top: 1px solid #2b4545;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+}
+.ai-row { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+#play-ai { flex: 1 1 8.5rem; padding: .55rem .85rem; }
+.diff-pills { display: inline-flex; gap: .25rem; background: #0b1c1c; padding: .16rem; border-radius: .48rem; border: 1px solid #3b5150; }
+.diff-opt { border: 0; background: transparent; color: var(--muted); font-size: .78rem; font-weight: 700; padding: .28rem .52rem; border-radius: .34rem; }
+.diff-opt.active { background: var(--lime); color: #0d1f1f; }
+
+/* Compact top-center quick bar during play (keeps Unity top-left score & top-right card clear) */
+.play-top {
+  position: absolute;
+  top: max(.32rem, env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .24rem;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+.play-top[hidden] { display: none; }
+.play-chip {
+  pointer-events: auto;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: rgba(11, 24, 30, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  font-size: .68rem;
+  font-weight: 750;
+  padding: .18rem .46rem;
+  min-height: 1.48rem;
+  line-height: 1.1;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.play-chip:hover { border-color: var(--lime); }
+.play-chip[data-active="true"] { border-color: var(--lime); color: var(--lime); }
+body:not([data-touch="1"]) #play-voices { display: none; }
+body[data-wide="rotated"] .play-top {
+  top: .24rem;
+  max-width: calc(100% - 2rem);
+}
+body[data-wide="rotated"] .play-chip { font-size: .62rem; padding: .14rem .38rem; min-height: 1.34rem; }
+
+/* Compact single-row status bar at bottom-center so it clears Pro Pad thumbstick & shot diamond */
+#online-bar {
+  left: 50% !important;
+  bottom: max(.32rem, env(safe-area-inset-bottom, 0px)) !important;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  justify-content: center;
+  flex-wrap: nowrap !important;
+  white-space: nowrap;
+  font-size: .7rem !important;
+}
+#online-text { overflow: hidden; text-overflow: ellipsis; max-width: 56vw; }
+body[data-wide="rotated"] #online-bar {
+  bottom: .24rem !important;
+  font-size: .64rem !important;
+}
+body[data-controls="pad"] #online-text { max-width: 34vw; }
+
+/* Turn-your-phone one-time hint */
+.turn-hint {
+  position: absolute;
+  top: 2.3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  padding: .24rem .66rem;
+  border-radius: 999px;
+  background: rgba(10, 22, 26, 0.88);
+  border: 1px solid var(--lime);
+  color: var(--lime);
+  font-size: .72rem;
+  font-weight: 750;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Pause & Options Overlay */
+.pause-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: .8rem;
+  background: rgba(6, 14, 18, 0.62);
+  backdrop-filter: blur(4px);
+}
+.pause-menu[hidden] { display: none; }
+.pause-card {
+  width: min(19rem, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--glass-strong);
+  border: 1px solid var(--edge);
+  border-radius: .85rem;
+  padding: .85rem .95rem;
+  display: flex;
+  flex-direction: column;
+  gap: .38rem;
+  box-shadow: 0 1rem 2.5rem rgba(0,0,0,.55);
+}
+.pause-card h3 { margin: 0 0 .2rem; text-align: center; font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; }
+.pause-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: .42rem .68rem;
+  border-radius: .5rem;
+  border: 1px solid var(--edge);
+  background: rgba(16, 36, 40, 0.85);
+  color: var(--text);
+  font-size: .8rem;
+  font-weight: 700;
+}
+.pause-btn b { color: var(--lime); }
+.pause-btn.resume { justify-content: center; background: var(--lime); color: #0d1f1f; border-color: var(--lime); font-weight: 800; }
+
+/* Left virtual thumbstick */
+.stick-zone {
+  position: absolute;
+  left: max(.9rem, env(safe-area-inset-left, 0px));
+  bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  z-index: 16;
+  width: 7.2rem;
+  height: 7.2rem;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+.stick-base {
+  position: relative;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 50%;
+  background: rgba(11, 24, 30, 0.46);
+  border: 2px solid rgba(180, 215, 232, 0.36);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+}
+.stick-knob {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(235, 248, 255, 0.92), rgba(140, 182, 204, 0.78));
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.42);
+  transition: transform 60ms linear;
+  will-change: transform;
+}
+.stick-zone.active .stick-base { border-color: var(--lime); background: rgba(16, 36, 48, 0.58); }
+.stick-zone.active .stick-knob { background: var(--lime); border-color: #fff; }
+.stick-caption {
+  position: absolute;
+  bottom: -.2rem;
+  font-size: .6rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: rgba(214, 230, 238, 0.75);
+  pointer-events: none;
+}
+
+/* Right Pro Pad 4-button diamond */
+.ps-pad {
+  position: absolute;
+  right: max(.85rem, env(safe-area-inset-right, 0px));
+  bottom: max(.85rem, env(safe-area-inset-bottom, 0px));
+  z-index: 16;
+  width: 10.2rem;
+  height: 10.2rem;
+  touch-action: none;
+}
+.ps-btn {
+  position: absolute;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: rgba(11, 22, 32, 0.68);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .05rem;
+  padding: 0;
+  color: var(--text);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  touch-action: none;
+}
+.ps-sym { font-size: 1.08rem; font-weight: 900; line-height: 1; }
+.ps-lbl { font-size: .5rem; font-weight: 850; letter-spacing: .04em; color: rgba(240, 245, 248, 0.9); line-height: 1; }
+.ps-north { top: 0; left: 50%; transform: translateX(-50%); color: var(--ps-tri); border-color: rgba(62, 226, 180, 0.58); }
+.ps-west  { top: 50%; left: 0; transform: translateY(-50%); color: var(--ps-sq);  border-color: rgba(242, 122, 184, 0.58); }
+.ps-east  { top: 50%; right: 0; transform: translateY(-50%); color: var(--ps-cir); border-color: rgba(255, 112, 96, 0.58); }
+.ps-south { bottom: 0; left: 50%; transform: translateX(-50%); color: var(--ps-x); border-color: rgba(112, 204, 255, 0.76); background: rgba(14, 30, 44, 0.8); }
+.ps-btn.pressed { background: rgba(193, 239, 103, 0.92) !important; color: #0d1f1f !important; border-color: #fff !important; }
+.ps-btn.pressed .ps-lbl { color: #0d1f1f; }
+.ps-north.pressed, .ps-south.pressed { transform: translateX(-50%) scale(0.92); }
+.ps-west.pressed, .ps-east.pressed   { transform: translateY(-50%) scale(0.92); }
+
+body:not([data-controls="pad"]) .ps-pad,
+body:not([data-controls="pad"]) .stick-zone { display: none; }
+body[data-playing="0"] .ps-pad,
+body[data-playing="0"] .stick-zone { display: none; }
+
+/* Compact sizes on landscape/rotated phones */
+body[data-wide="rotated"] .stick-zone { width: 6.1rem; height: 6.1rem; left: max(.95rem, env(safe-area-inset-top, 0px)); bottom: .7rem; }
+body[data-wide="rotated"] .stick-base { width: 5.1rem; height: 5.1rem; }
+body[data-wide="rotated"] .stick-knob { width: 2.15rem; height: 2.15rem; }
+body[data-wide="rotated"] .ps-pad { width: 8.8rem; height: 8.8rem; right: max(.95rem, env(safe-area-inset-bottom, 0px)); bottom: .55rem; }
+body[data-wide="rotated"] .ps-btn { width: 3rem; height: 3rem; }
+@media (max-height: 460px) and (orientation: landscape) {
+  .stick-zone { width: 6.1rem; height: 6.1rem; bottom: .7rem; }
+  .stick-base { width: 5.1rem; height: 5.1rem; }
+  .stick-knob { width: 2.15rem; height: 2.15rem; }
+  .ps-pad { width: 8.8rem; height: 8.8rem; bottom: .55rem; }
+  .ps-btn { width: 3rem; height: 3rem; }
+}

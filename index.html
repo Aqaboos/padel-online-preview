@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#102727">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="favicon.png">
@@ -26,7 +26,7 @@
     #stage { position: relative; width: min(100%, calc((100dvh - 6.2rem) * 16 / 9)); aspect-ratio: 16/9; overflow: hidden; background: #132b2b; }
     canvas { display: block; width: 100%; height: 100%; outline: none; }
     canvas:fullscreen { width: 100vw; height: 100vh; background: #081314; }
-    #loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .8rem; padding: 1rem; text-align: center; background: #132b2b; }
+    #loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .8rem; padding: 1rem; text-align: center; background: #132b2b; z-index: 12; }
     #loading[hidden] { display: none; }
     #status { font-size: 1.15rem; margin: 0; }
     progress { width: clamp(9rem,25vw,17rem); height: .35rem; border: 0; background: #345354; accent-color: #c1ef67; }
@@ -42,7 +42,7 @@
     .controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; }
     .voice-disclosure { margin-left: .5em; }
     /* Online lobby */
-    #lobby { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 1rem; background: rgba(8,19,20,.62); backdrop-filter: blur(2px); }
+    #lobby { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: rgba(8,19,20,.62); backdrop-filter: blur(2px); overflow: auto; }
     #lobby[hidden] { display: none; }
     .card { width: min(26rem, 100%); background: #102727; border: 1px solid #3b5150; border-radius: .8rem; padding: 1.1rem 1.25rem 1.2rem; box-shadow: 0 1.2rem 3rem rgba(0,0,0,.45); }
     .card h2 { margin: 0 0 .25rem; font-size: 1.25rem; letter-spacing: -.02em; }
@@ -59,25 +59,26 @@
     #lobby-status[data-tone="warn"] { color: #f2cf6b; }
     #lobby-status[data-tone="error"] { color: #ff9a8a; }
     .hint { font-size: .82rem; color: #8fa5a1; margin-top: .8rem; }
-    #online-bar { position: absolute; left: .5rem; bottom: .5rem; z-index: 4; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; max-width: calc(100% - 1rem); font-size: .78rem; }
+    #online-bar { position: absolute; left: .5rem; bottom: .5rem; z-index: 14; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; max-width: calc(100% - 1rem); font-size: .78rem; }
     #online-bar[hidden] { display: none; }
     #online-text { background: rgba(9,24,24,.78); border: 1px solid #3b5150; border-radius: .4rem; padding: .25rem .5rem; }
     #online-bar button { font-size: .78rem; padding: .2rem .55rem; background: rgba(25,53,53,.85); }
-    #online-notice { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: rgba(8,19,20,.7); }
+    #online-notice { position: absolute; inset: 0; z-index: 25; display: grid; place-items: center; background: rgba(8,19,20,.7); }
     #online-notice[hidden] { display: none; }
     /* Home-screen app: no page header or footer, the court fills the screen inside the safe area. */
     html.app body { grid-template-rows: minmax(0,1fr); background: #081314; }
     html.app header, html.app footer { display: none; }
     html.app main { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
     html.app #stage { width: min(100%, calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 16 / 9)); }
-    .app-floating { position: absolute; top: .5rem; right: .5rem; z-index: 4; font-size: .78rem; padding: .2rem .6rem; background: rgba(25,53,53,.85); }
-    #install-tip { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: rgba(8,19,20,.6); }
+    .app-floating { position: absolute; bottom: .45rem; right: .5rem; z-index: 14; font-size: .72rem; padding: .2rem .55rem; background: rgba(25,53,53,.85); }
+    #install-tip { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 1rem; background: rgba(8,19,20,.6); }
     #install-tip[hidden] { display: none; }
     @media (max-width: 560px) { footer { align-items: flex-end; } .voice-disclosure { display: block; margin: 0; } .controls button { padding-inline: .55rem; font-size: .88rem; } .code { font-size: 1.9rem; } }
     @media (max-height: 520px) and (orientation: landscape) {
       main { align-items: start; } header, footer { padding-block: .2rem; } #stage { width: min(100%,calc((100dvh - 4.75rem) * 16 / 9)); }
     }
   </style>
+  <link rel="stylesheet" href="pro-pad.css?v=online-202612051022-1">
 </head>
 <body>
   <header><h1>Padel <span class="edition">2.0</span><span class="tag">Online preview</span></h1><div class="controls"><button id="install-app" type="button" hidden>Install app</button><button id="match-voices" type="button" aria-pressed="false">Enable voices</button><button id="fullscreen" disabled>Full screen</button></div></header>
@@ -89,12 +90,51 @@
         <progress id="progress" max="1" value="0" aria-label="Game download"></progress>
         <button id="retry" hidden>Try again</button>
       </div>
+      <div id="play-top" class="play-top" hidden>
+        <button id="play-quality" type="button" class="play-chip" title="Graphics quality">Max FPS</button>
+        <button id="play-controls" type="button" class="play-chip" title="Switch touch pad / keyboard">Pro Pad</button>
+        <button id="play-cam" type="button" class="play-chip" title="Cycle camera (C)">Cam</button>
+        <button id="play-1p" type="button" class="play-chip" title="First-person camera (V)">1P</button>
+        <button id="play-voices" type="button" class="play-chip" title="Toggle umpire & player voices">🔊</button>
+        <button id="play-wide" type="button" class="play-chip" title="Wide landscape view" hidden>Wide</button>
+        <button id="play-pause" type="button" class="play-chip" title="Options (P)">⏸</button>
+      </div>
+      <div id="turn-hint" class="turn-hint" hidden>↻ Rotate your phone sideways for full screen</div>
+      <div id="stick-zone" class="stick-zone" aria-label="Move thumbstick">
+        <div class="stick-base"><div id="stick-knob" class="stick-knob"></div></div>
+        <span class="stick-caption">MOVE / AIM</span>
+      </div>
+      <div id="ps-pad" class="ps-pad" aria-label="Padel shot controls">
+        <button type="button" class="ps-btn ps-north" data-role="north" aria-label="Lob"><span class="ps-sym">△</span><span class="ps-lbl">LOB</span></button>
+        <button type="button" class="ps-btn ps-west" data-role="west" aria-label="Drop shot"><span class="ps-sym">□</span><span class="ps-lbl">DROP</span></button>
+        <button type="button" class="ps-btn ps-east" data-role="east" aria-label="Overhead smash"><span class="ps-sym">○</span><span class="ps-lbl">OVERHEAD</span></button>
+        <button type="button" class="ps-btn ps-south" data-role="south" aria-label="Flat shot"><span class="ps-sym">✕</span><span class="ps-lbl">FLAT</span></button>
+      </div>
+      <div id="pause-menu" class="pause-menu" hidden>
+        <div class="pause-card">
+          <h3>Options</h3>
+          <button id="pause-resume" type="button" class="pause-btn resume">Resume</button>
+          <button type="button" class="pause-btn"><span>Graphics</span><b id="pause-quality">Max FPS</b></button>
+          <button type="button" class="pause-btn"><span>Crowd</span><b id="pause-crowd">Auto (Off)</b></button>
+          <button type="button" class="pause-btn"><span>Controls</span><b id="pause-controls">Pro Pad</b></button>
+        </div>
+      </div>
       <div id="lobby" hidden>
         <div class="card">
           <section id="lobby-home">
             <h2>Play a friend online</h2>
             <p>One of you creates a room. The other joins with the room code. You play a singles match: first to 3 games.</p>
             <div class="row"><button id="create-room" class="primary" type="button">Create room</button><button id="join-room" type="button">Join with a code</button></div>
+            <div class="ai-block">
+              <div class="ai-row">
+                <button id="play-ai" type="button">Play vs AI</button>
+                <div class="diff-pills" role="group" aria-label="AI difficulty">
+                  <button type="button" class="diff-opt" data-diff="easy">Easy</button>
+                  <button type="button" class="diff-opt active" data-diff="normal">Normal</button>
+                  <button type="button" class="diff-opt" data-diff="pro">Pro</button>
+                </div>
+              </div>
+            </div>
           </section>
           <section id="lobby-wait" hidden>
             <h2>Your room code</h2>
@@ -111,7 +151,7 @@
           </section>
           <p id="lobby-status" role="status"></p>
           <p id="lobby-load" class="hint">Loading the court…</p>
-          <p class="hint">Move with WASD or the left stick. Tap Space or the bottom face button once when the ball comes to you: the shot assist steps in and swings.</p>
+          <p class="hint">Move with WASD or the touch stick. Tap Space or ✕ Flat (or Lob / Drop / Overhead) when the ball comes to you.</p>
         </div>
       </div>
       <div id="online-bar" hidden><span id="online-text">Online 1v1</span><button id="mic" type="button" aria-pressed="false">Mic off</button><button id="rematch" type="button" hidden>Rematch</button><button id="leave" type="button">Leave</button></div>
@@ -119,12 +159,13 @@
     </div>
   </main>
   <div id="install-tip" hidden><div class="card"><h2>Add to Home Screen</h2><p>In Safari, tap the Share button, then “Add to Home Screen”. The game then opens full screen, like an app.</p><div class="row"><button type="button" class="primary">Got it</button></div></div></div>
-  <footer><span><span id="control-hint">Private online preview. Use a keyboard or press a button on your controller.</span> <span class="voice-disclosure">Match voices are AI-generated.</span></span><a href="credits.txt" target="_blank" rel="noopener">Credits</a></footer>
+  <footer><span><span id="control-hint">Private online preview. Keyboard, controller, or touch Pro Pad.</span> <span class="voice-disclosure">Match voices are AI-generated.</span></span><a href="credits.txt" target="_blank" rel="noopener">Credits</a></footer>
   <script src="app-shell.js?v=1"></script>
   <script src="match-voices.js?v=f40d53c24605"></script>
   <script src="peerjs.min.js?v=1.5.5"></script>
   <script src="mqtt-mini.js?v=1"></script>
-  <script src="online.js?v=online-202612050747-1"></script>
+  <script src="pro-pad.js?v=online-202612051022-1"></script>
+  <script src="online.js?v=online-202612051022-1"></script>
   <script>
     const canvas = document.getElementById("game");
     const loading = document.getElementById("loading");
@@ -132,54 +173,81 @@
     const progress = document.getElementById("progress");
     const fullscreen = document.getElementById("fullscreen");
     const retry = document.getElementById("retry");
-    const build = "Build/";
-    const config = {
-      arguments: [],
-      dataUrl: build + "1d27c5ac134a56b055100c6abf40f7f0.data.unityweb",
-      frameworkUrl: build + "74595fce6d6671d67cc00496f549b82d.framework.js.unityweb",
-      codeUrl: build + "9ab5185c81b08f17e31291e33c1df4ea.wasm.unityweb",
-      streamingAssetsUrl: "StreamingAssets",
-      companyName: "Padel Prototype",
-      productName: "Padel 2.0",
-      productVersion: "online-202612050747",
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.25),
-      showBanner: (message, type) => {
-        if (type === "error") showError(message);
-        else console.warn(message);
-      }
+    const fallbackFiles = {
+      loader: "Build/d03c98dca07b7bfe85071f6a4f6d2b52.loader.js",
+      framework: "Build/470c1028e4932691356d63673957a54b.framework.js.unityweb",
+      data: "Build/8eaea38b1385d27bc2e2a9816dfc7bbe.data.unityweb",
+      wasm: "Build/178789a4c970399a9416c58f75f796b5.wasm.unityweb"
     };
-    function showError(message) {
+    const isOldBrowserError = error => /WebAssembly 2023/.test(String(error && error.message || error));
+    function showError(message, oldBrowser) {
       console.error(message);
-      status.textContent = "The court couldn’t open. Check your connection and browser graphics settings, then try again.";
+      status.textContent = oldBrowser
+        ? "This browser is too old for the 3D court. Update iOS (16.4 or later) or your browser to play."
+        : "The court couldn’t open. Check your connection and browser graphics settings, then try again.";
       loading.hidden = false;
       progress.hidden = true;
-      retry.hidden = false;
+      retry.hidden = Boolean(oldBrowser);
       document.body.dataset.state = "error";
     }
     retry.addEventListener("click", () => location.reload());
-    const loader = document.createElement("script");
-    loader.src = build + "eb838ddac227b035948ac8348f9672f5.loader.js";
-    loader.onerror = () => showError("The Unity loader could not be downloaded.");
-    loader.onload = () => {
-      createUnityInstance(canvas, config, value => {
-        progress.value = value;
-        document.getElementById("lobby-load").textContent = "Loading the court… " + Math.round(value * 100) + "%";
-        if (value >= .9) status.textContent = "Preparing the players…";
-      }).then(player => {
-        window.padelNet.attachUnity(player);
-        document.getElementById("lobby-load").textContent = "The court is ready.";
-        loading.hidden = true;
-        document.body.dataset.state = "playing";
-        fullscreen.disabled = false;
-        fullscreen.addEventListener("click", () => player.SetFullscreen(1));
-        const gl = canvas.getContext("webgl2");
-        const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
-        if (info && /swiftshader|llvmpipe|basic render driver|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
-          document.getElementById("control-hint").textContent = "Software graphics detected. Turn on graphics acceleration in your browser settings and restart the browser for smoother play.";
-        }
-      }).catch(showError);
-    };
-    document.body.appendChild(loader);
+    (async () => {
+      let files = fallbackFiles;
+      try {
+        const res = await fetch("Build/court-build.json", { cache: "no-store" });
+        if (res.ok) files = await res.json();
+      } catch {}
+      const courtData = window.padelProPad ? window.padelProPad.pickCourtData(files) : { url: files.data, astc: false };
+      window.__padelTextures = courtData.astc ? "astc" : "dxt";
+      const loader = document.createElement("script");
+      loader.src = files.loader;
+      loader.onerror = () => showError("The Unity loader could not be downloaded.", false);
+      loader.onload = () => {
+        window.padelProPad?.syncCanvasBackingSize();
+        const config = {
+          arguments: [],
+          dataUrl: courtData.url,
+          frameworkUrl: files.framework,
+          codeUrl: files.wasm,
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "Padel Prototype",
+          productName: "Padel 2.0",
+          productVersion: "online-202612051022",
+          matchWebGLToCanvasSize: false,
+          devicePixelRatio: window.padelProPad ? window.padelProPad.effectiveDpr() : Math.min(window.devicePixelRatio || 1, 1.5),
+          showBanner: (message, type) => {
+            if (type === "error") showError(message, isOldBrowserError(message));
+            else console.warn(message);
+          }
+        };
+        createUnityInstance(canvas, config, value => {
+          progress.value = value;
+          document.getElementById("lobby-load").textContent = "Loading the court… " + Math.round(value * 100) + "%";
+          if (value >= .9) status.textContent = "Preparing the players…";
+        }).then(player => {
+          window.padelNet.attachUnity(player);
+          window.padelProPad?.syncCanvasBackingSize();
+          document.getElementById("lobby-load").textContent = "The court is ready.";
+          loading.hidden = true;
+          document.body.dataset.state = "playing";
+          fullscreen.disabled = false;
+          fullscreen.addEventListener("click", () => player.SetFullscreen(1));
+          const gl = canvas.getContext("webgl2");
+          const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+          if (info && /swiftshader|llvmpipe|basic render driver|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) {
+            document.getElementById("control-hint").textContent = "Software graphics detected. Turn on graphics acceleration in your browser settings and restart the browser for smoother play.";
+          }
+        }).catch(err => {
+          if (courtData.astc && !isOldBrowserError(err)) {
+            window.padelProPad?.rememberDxtFallback();
+            location.reload();
+            return;
+          }
+          showError(err, isOldBrowserError(err));
+        });
+      };
+      document.body.appendChild(loader);
+    })();
   </script>
 </body>
 </html>

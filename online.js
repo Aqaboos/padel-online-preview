@@ -24,6 +24,7 @@
     lobby: $("lobby"), home: $("lobby-home"), wait: $("lobby-wait"), join: $("lobby-join"), status: $("lobby-status"),
     code: $("room-code"), codeInput: $("code-input"), link: $("invite-link"), copy: $("copy-link"),
     create: $("create-room"), joinBtn: $("join-room"), joinGo: $("join-go"), back: $("join-back"), cancel: $("wait-cancel"),
+    playAi: $("play-ai"), diffBtns: Array.from(document.querySelectorAll(".diff-opt")),
     bar: $("online-bar"), barText: $("online-text"), mic: $("mic"), leave: $("leave"), rematch: $("rematch"),
     notice: $("online-notice"), noticeText: $("notice-text"), noticeBack: $("notice-back")
   };
@@ -50,6 +51,8 @@
   let relayBatch = [];
   let relayFlushQueued = false;
   let remoteReady = false;
+  let pendingSolo = false;
+  let soloDifficulty = "normal";
   let started = false;
   let ended = false;
   let lastHeard = 0;
@@ -67,6 +70,9 @@
     if (net.log.length > 400) net.log.shift();
     console.log("PADEL_ONLINE " + text);
   }
+
+  // Test lag: delay ± jitter (uniform), never below zero.
+  function simWait() { return Math.max(0, sim.delay + (Math.random() * 2 - 1) * sim.jitter); }
 
   function parseSim(value) {
     if (!value) return null;
@@ -105,10 +111,17 @@
 
   function updateBar() {
     if (!started) return;
-    const how = net.transport === "direct" ? "Direct link" : net.transport === "relay" ? "Relay link" : "Reconnecting";
+    if (net.role === "solo") {
+      const lbl = soloDifficulty === "easy" ? "Easy" : soloDifficulty === "pro" ? "Pro" : "Normal";
+      ui.barText.textContent = "vs AI · " + lbl;
+      ui.mic.hidden = true;
+      return;
+    }
+    ui.mic.hidden = false;
+    const how = net.transport === "direct" ? "Direct" : net.transport === "relay" ? "Relay" : "Reconnecting";
     const ms = net.rtt != null ? " · " + Math.round(net.rtt) + " ms" : "";
-    const who = net.role === "host" ? "You host" : "You joined";
-    ui.barText.textContent = "Online 1v1 · " + who + " · " + how + ms + (sim ? " · test lag +" + sim.delay + " ms" : "");
+    const who = net.role === "host" ? "Host" : "Guest";
+    ui.barText.textContent = who + " · " + how + ms + (sim ? " · +" + sim.delay + " ms" : "");
     ui.mic.disabled = net.transport !== "direct";
     ui.mic.title = net.transport === "direct" ? "" : "Voice chat needs a direct link";
   }
@@ -124,6 +137,17 @@
   }
 
   function backToLobby() {
+    if (net.role === "solo") {
+      started = false;
+      pendingSolo = false;
+      net.role = null;
+      ui.bar.hidden = true;
+      ui.rematch.hidden = true;
+      show(ui.home);
+      setStatus("");
+      window.padelProPad?.onLobbyReturn();
+      return;
+    }
     try { sendControl({ t: "bye" }); } catch (e) {}
     const url = new URL(location.href);
     url.searchParams.delete("room");
@@ -134,11 +158,15 @@
 
   net.attachUnity = player => {
     unity = player;
+    window.padelProPad?.attachUnity(player);
     log("unity instance attached");
   };
 
   // Test hook: ball position relative to this player, in this player's camera basis.
   net.enableTelemetry = () => unitySend("EnableTelemetry", "1");
+  // Test hook (works only after enableTelemetry): host feeds a deep ball into a team's back glass.
+  net.testFeed = arg => unitySend("TestFeed", arg);
+  net.testFlag = flag => unitySend("SetTestFlag", flag);
 
   function unitySend(method, value) {
     if (unity) unity.SendMessage("PadelOnline", method, value == null ? "" : String(value));
@@ -149,6 +177,7 @@
     if (message.k === "unity-ready") {
       unityReady = true;
       log("unity ready");
+      if (pendingSolo) { startSolo(); return; }
       if (net.transport !== "none") sendControl({ t: "ready" });
       maybeStart();
     } else if (message.k === "started") {
@@ -189,7 +218,7 @@
     net.stats.sentBytes += bytes.length;
     if (sim) {
       if (!reliable && Math.random() < sim.loss) return;
-      const wait = sim.delay + Math.random() * sim.jitter;
+      const wait = simWait();
       if (reliable) {
         // Keep reliable messages in order under simulated jitter.
         reliableReadyAt = Math.max(reliableReadyAt, performance.now() + wait);
@@ -221,7 +250,7 @@
       else if (relay) relayQueue(1, new TextEncoder().encode(text));
     };
     if (sim) {
-      reliableReadyAt = Math.max(reliableReadyAt, performance.now() + sim.delay + Math.random() * sim.jitter);
+      reliableReadyAt = Math.max(reliableReadyAt, performance.now() + simWait());
       setTimeout(go, reliableReadyAt - performance.now());
     } else go();
   }
@@ -292,8 +321,29 @@
     updateBar();
     unitySend("OnNetStats", JSON.stringify({ relay: net.transport === "relay", rtt: Math.round(net.rtt || 80) }));
     unitySend(net.role === "host" ? "BeginHost" : "BeginGuest");
+    window.padelProPad?.onPlayStart(net.role);
     document.getElementById("game").focus({ preventScroll: true });
     log("match started as " + net.role + " over " + net.transport);
+  }
+
+  function startSolo() {
+    if (!unityReady) {
+      pendingSolo = true;
+      setStatus("Loading the court… match starts automatically.", "ok");
+      return;
+    }
+    pendingSolo = false;
+    net.role = "solo";
+    started = true;
+    ended = false;
+    ui.lobby.hidden = true;
+    ui.bar.hidden = false;
+    ui.rematch.hidden = true;
+    updateBar();
+    unitySend("BeginSoloAI", soloDifficulty);
+    window.padelProPad?.onPlayStart("solo");
+    document.getElementById("game").focus({ preventScroll: true });
+    log("solo AI started (" + soloDifficulty + ")");
   }
 
   function startHeartbeat() {
@@ -553,6 +603,14 @@
 
   ui.create.addEventListener("click", () => createRoom());
   ui.joinBtn.addEventListener("click", () => { show(ui.join); setStatus(""); ui.codeInput.focus(); });
+  ui.playAi?.addEventListener("click", () => startSolo());
+  for (const btn of ui.diffBtns) {
+    btn.addEventListener("click", () => {
+      soloDifficulty = btn.dataset.diff || "normal";
+      for (const b of ui.diffBtns) b.classList.toggle("active", b === btn);
+      if (net.role === "solo") { unitySend("SetDifficulty", soloDifficulty); updateBar(); }
+    });
+  }
   ui.back.addEventListener("click", () => { show(ui.home); setStatus(""); });
   ui.cancel.addEventListener("click", backToLobby);
   ui.joinGo.addEventListener("click", () => joinRoom(ui.codeInput.value));
@@ -573,5 +631,5 @@
 
   const invited = cleanCode(params.get("room"));
   if (invited.length === 5) joinRoom(invited); else show(ui.home);
-  if (sim) log("network test lag: +" + sim.delay + " ms each way, jitter " + sim.jitter + " ms, loss " + sim.loss * 100 + "%");
+  if (sim) log("network test lag: " + sim.delay + " ± " + sim.jitter + " ms each way, loss " + sim.loss * 100 + "%");
 })();
